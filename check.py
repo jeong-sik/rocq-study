@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lf/ 폴더에 푼 숙제를 채점해요. 터미널의 Rocq(없으면 Docker)로 돌리고, 교재의 *Test.v 를 그대로 써요.
+"""homework/ 폴더에 푼 숙제를 채점해요. 터미널의 Rocq(없으면 Docker)로 돌리고, 교재의 *Test.v 를 그대로 써요.
 쓰는 법: python3 check.py                 세 장 모두 (Basics, Induction, Lists)
         python3 check.py Basics          한 장만
         python3 check.py Basics nandb    한 문제만 자세히"""
@@ -61,7 +61,7 @@ def rocq(work, shell):
     return run.stdout
 
 
-def compile_all(work, texts, orig, errors):
+def compile_all(work, texts, original, errors):
     """에러 난 문제만 교재 원본으로 되돌리면서 끝까지 컴파일한다."""
     todo = list(texts)
     for _ in range(MAX_FIXES):
@@ -80,8 +80,8 @@ def compile_all(work, texts, orig, errors):
             sys.exit(f"{ch}.v 의 문제 바깥에서 에러가 났어요. 바로 앞 문제에서 마침표나 *) 를 빠뜨렸는지 보세요.\n{at[2].strip()}")
         a, b = blocks(texts[ch])[name]
         errors[ch, name] = (texts[ch][a:pos].count("\n"), at[2].strip())
-        oa, ob = blocks(orig[ch])[name]
-        texts[ch] = texts[ch][:a] + orig[ch][oa:ob] + texts[ch][b:]
+        oa, ob = blocks(original[ch])[name]
+        texts[ch] = texts[ch][:a] + original[ch][oa:ob] + texts[ch][b:]
         todo = todo[todo.index(ch):]
     sys.exit("에러가 너무 많아요. 한 장씩 채점해 주세요.")
 
@@ -89,14 +89,14 @@ def compile_all(work, texts, orig, errors):
 def grade(folder, chapters):
     need = CHAPTERS[:max(CHAPTERS.index(c) for c in chapters) + 1]
     mine = {c: (Path(folder) / f"{c}.v").read_text(encoding="utf-8") for c in need}
-    orig = {c: (ROOT / "orig" / f"{c}.v").read_text(encoding="utf-8") for c in need}
+    original = {c: (ROOT / "textbook" / f"{c}.v").read_text(encoding="utf-8") for c in need}
     errors, rows = {}, []
     with tempfile.TemporaryDirectory(dir=ROOT, prefix=".check-") as tmp:
         work = Path(tmp)
-        compile_all(work, dict(mine), orig, errors)
+        compile_all(work, dict(mine), original, errors)
         tests = []
         for c in chapters:
-            (work / f"{c}Test.v").write_text((ROOT / "orig" / f"{c}Test.v").read_text(encoding="utf-8"), encoding="utf-8")
+            (work / f"{c}Test.v").write_text((ROOT / "textbook" / f"{c}Test.v").read_text(encoding="utf-8"), encoding="utf-8")
             tests.append(f"{c}Test")
         for (c, n), st in PINS.items():
             if c in chapters:
@@ -108,12 +108,12 @@ def grade(folder, chapters):
         parts = re.split(r"-{19}  (\w+)  -{20}", outs[f"{c}Test"].split("Summary")[0])
         official = dict(zip(parts[1::2], parts[2::2]))
         have = blocks(mine[c])
-        for m in HEAD.finditer(orig[c]):
+        for m in HEAD.finditer(original[c]):
             name = m[3]
             row = dict(ch=c, id=name, star=int(m[1]), optional="optional" in m[2], state=TODO, note="")
             rows.append(row)
             if name not in have:
-                row.update(state=CHANGED, note="문제 제목 줄이 없어졌어요. orig/ 에서 다시 복사해 주세요.")
+                row.update(state=CHANGED, note="문제 제목 줄이 없어졌어요. textbook/ 에서 다시 복사해 주세요.")
                 continue
             a, b = have[name]
             block, line = mine[c][a:b], mine[c][:a].count("\n") + 1
@@ -127,9 +127,9 @@ def grade(folder, chapters):
             if (c, name) in PINS and ("not found" in text or "Error" in text):
                 "not found" in text or row.update(state=CHANGED, note="정리 문장이 문제와 달라요. 가정이 f x = negb x 인지 보세요.")
             elif left:
-                row["note"] = "" if block == orig[c][slice(*blocks(orig[c])[name])] else f"Admitted 가 {left}개 남았어요."
+                row["note"] = "" if block == original[c][slice(*blocks(original[c])[name])] else f"Admitted 가 {left}개 남았어요."
             elif "Missing:" in text or "Type: wrong" in text:
-                row.update(state=CHANGED, note="정리의 이름이나 문장이 바뀌었어요. orig/ 와 비교해 보세요.")
+                row.update(state=CHANGED, note="정리의 이름이나 문장이 바뀌었어요. textbook/ 와 비교해 보세요.")
             else:
                 axioms = sorted({x.split(".")[-1] for x in re.findall(r"(?m)^([\w.']+) :(?=\s)", text)})
                 row.update(state=DONE, note="아직 Admitted 인 " + ", ".join(axioms) + " 를 빌려 썼어요." if axioms else "")
@@ -141,7 +141,7 @@ def main():
     if args and args[0] not in CHAPTERS:
         sys.exit("장 이름은 " + ", ".join(CHAPTERS) + " 가운데 하나예요.")
     chapters, only = (args[0],) if args else CHAPTERS, args[1] if len(args) > 1 else None
-    rows = grade(ROOT / "lf", chapters)
+    rows = grade(ROOT / "homework", chapters)
     if only and not any(r["id"] == only for r in rows):
         sys.exit(f"{args[0]} 에 {only} 라는 문제가 없어요.")
     for c in chapters:
