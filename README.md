@@ -2,7 +2,7 @@
 
 Rocq 스터디 숙제를 푸는 개인 저장소다. 교재는 [Software Foundations](https://softwarefoundations.cis.upenn.edu/) 1권 Logical Foundations이다.
 
-**Private으로 둔다.** 교재가 풀이를 공개하지 말아 달라고 요청한다.
+**`homework/`에는 답이 들어 있다.** 직접 풀 사람은 `textbook/`의 원본으로 시작한다.
 
 ## 폴더
 
