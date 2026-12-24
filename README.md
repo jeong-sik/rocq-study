@@ -8,13 +8,13 @@ Rocq 스터디 숙제를 푸는 개인 저장소다. 교재는 [Software Foundat
 
 | 위치 | 내용 |
 |---|---|
-| `lf/` | 여기에 답을 쓴다 |
-| `orig/` | 교재 원본. 채점 기준이라 고치지 않는다 |
+| `homework/` | 숙제. 여기에 답을 쓴다 |
+| `textbook/` | 교재 원본. 채점 기준이라 고치지 않는다 |
 | `check.py` | 별 1·2 필수 문제를 채점한다 (`Basics`, `Induction`, `Lists`) |
 
 ## 푸는 순서
 
-1. `lf/Basics.v`에서 문제를 찾아 `Admitted.` 자리를 답으로 바꾼다.
+1. `homework/Basics.v`에서 문제를 찾아 `Admitted.` 자리를 답으로 바꾼다.
 2. 채점한다.
 
    ```bash
@@ -25,10 +25,12 @@ Rocq 스터디 숙제를 푸는 개인 저장소다. 교재는 [Software Foundat
 
 3. 커밋한다.
 
-내가 쓴 답만 보려면 `diff -r orig lf`를 쓴다.
+내가 쓴 답만 보려면 `diff -r textbook homework`를 쓴다.
+
+파일 안에 나오는 `LF`는 교재 1권 제목 Logical Foundations(논리의 기초)의 앞 글자다. 교재가 쓰는 이름이라 바꾸지 않는다.
 
 ## 준비물
 
 Rocq 9.3.1 (`brew install rocq`). 없으면 `check.py`가 Docker 이미지로 채점한다.
 
-교재 파일은 `orig/LICENSE`의 조건을 따른다.
+교재 파일은 `textbook/LICENSE`의 조건을 따른다.
