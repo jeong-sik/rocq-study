@@ -10,6 +10,7 @@ Rocq 스터디 숙제를 푸는 개인 저장소다. 교재는 [Software Foundat
 |---|---|
 | `homework/` | 숙제. 여기에 답을 쓴다 |
 | `textbook/` | 교재 원본. 채점 기준이라 고치지 않는다 |
+| `notes/` | 배운 것과 다시 풀어 볼 퀴즈 |
 | `check.py` | 별 1·2 필수 문제를 채점한다 (`Basics`, `Induction`, `Lists`) |
 
 ## 푸는 순서
